@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Frontend
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# AI models
+weights/*
+!weights/.gitkeep
+*.pt
+*.onnx
+
+# Dataset
+dataset/*
+!dataset/.gitkeep
+
+# Storage
+storage/*
+!storage/captured_images/
+storage/captured_images/*
+!storage/captured_images/.gitkeep
+
+# Training
+runs/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.coverage
+
+# System
+.DS_Store
+Thumbs.db
+*.log
