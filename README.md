@@ -114,6 +114,19 @@ npm.cmd run dev
 | API Health | http://127.0.0.1:8000/api/health |
 | Database Health | http://127.0.0.1:8000/api/health/database |
 
+### Lịch sử nhận diện
+
+Mở [trang lịch sử](http://localhost:5173/history) để xem 87 bản ghi mẫu
+trong khoảng 01–18/05/2026. Có thể tìm một phần biển số, có hoặc không
+có dấu phân cách. Chọn khoảng ngày, chọn nguồn rồi nhấn **Lọc**.
+Nhấn lại nguồn đang chọn để bỏ chọn hoặc dùng **Đặt lại** để xem tất cả.
+**Xuất CSV** tải toàn bộ kết quả đã lọc trên mọi trang.
+
+Ảnh xe là ảnh minh họa. Thao tác xóa chỉ áp dụng cho danh sách mẫu
+và được đặt lại khi tải lại trang. Backend tự tạo bảng
+`recognition_records` trong `storage/plates.db` khi khởi động.
+Dữ liệu mẫu không được ghi vào SQLite. Xem [cấu trúc bảng và schema](docs/ARCHITECTURE.md#9-recognition-history).
+
 ## 8. Kiểm thử
 
 Chạy lệnh sau tại thư mục gốc:
@@ -201,8 +214,9 @@ Không đưa trực tiếp mã nguồn chưa kiểm thử vào main.
 
 Dự án đang trong quá trình phát triển.
 
-Đã hoàn thành nền tảng Frontend, Backend, kết nối SQLite,
-cấu hình môi trường và hệ thống kiểm thử tự động.
+Đã hoàn thành nền tảng Frontend, Backend, bảng lưu bản ghi nhận diện
+trong SQLite, giao diện lịch sử với dữ liệu mẫu, cấu hình môi trường
+và hệ thống kiểm thử tự động.
 
 Các chức năng nhận diện biển số xe đang được triển khai
 theo phân công của nhóm.

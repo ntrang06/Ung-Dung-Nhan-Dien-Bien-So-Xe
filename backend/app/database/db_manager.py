@@ -1,6 +1,7 @@
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.core.config import settings
+from app.models.recognition import RecognitionRecord  # noqa: F401 - register table metadata
 
 settings.DATABASE_PATH.parent.mkdir(
     parents=True,

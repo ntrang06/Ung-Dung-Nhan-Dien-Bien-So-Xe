@@ -29,7 +29,6 @@ Additional documentation may include:
 - Dataset preparation.
 - Model training instructions.
 - AI evaluation results.
-- Database design.
 - API testing results.
 - User manual.
 - Project demonstration.
