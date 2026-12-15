@@ -1,19 +1,18 @@
-from pathlib import Path
-
 from sqlmodel import Session, SQLModel, create_engine
 
-BASE_DIR = Path(__file__).resolve().parents[3]
+from app.core.config import settings
 
-DATABASE_DIR = BASE_DIR / "storage"
-DATABASE_DIR.mkdir(parents=True, exist_ok=True)
-
-DATABASE_PATH = DATABASE_DIR / "plates.db"
-
-DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
+settings.DATABASE_PATH.parent.mkdir(
+    parents=True,
+    exist_ok=True
+)
 
 engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    settings.DATABASE_URL,
+    connect_args={
+        "check_same_thread": False
+    },
+    echo=False
 )
 
 

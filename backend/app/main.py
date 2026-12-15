@@ -4,28 +4,36 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from app.core.config import settings
 from app.database.db_manager import engine, init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+
+    settings.CAPTURED_IMAGES_PATH.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
     yield
+
+    engine.dispose()
 
 
 app = FastAPI(
-    title="Vehicle Plate Recognition API",
+    title=settings.APP_NAME,
     description="API hệ thống nhận diện biển số xe",
-    version="1.0.0",
+    version=settings.APP_VERSION,
+    debug=settings.DEBUG,
     lifespan=lifespan
 )
 
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -35,7 +43,7 @@ app.add_middleware(
 @app.get("/")
 def root():
     return {
-        "message": "Vehicle Plate Recognition API"
+        "message": settings.APP_NAME
     }
 
 
