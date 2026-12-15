@@ -5,15 +5,15 @@ import {
   Route,
   Routes,
 } from 'react-router-dom'
-import Sidebar from './components/Sidebar'
+import MainLayout from './layouts/MainLayout'
+import Header from './components/Header'
 import History from './pages/History'
 import './App.css'
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Sidebar />
-      <main>
+      <MainLayout>
         <Routes>
           <Route
             path="/"
@@ -29,18 +29,19 @@ export default function App() {
             path="/dashboard"
             element={
               <>
-                <h1>Tổng quan hệ thống</h1>
-                <p className="subtitle">
-                  Chuyên đề Hệ thống giao thông thông minh
-                </p>
-                <Link className="primary mt-6" to="/history">
+                <Header
+                  title="Tổng quan hệ thống"
+                  description="Chuyên đề Hệ thống giao thông thông minh"
+                />
+
+                <Link className="primary" to="/history">
                   Xem lịch sử
                 </Link>
               </>
             }
           />
         </Routes>
-      </main>
+      </MainLayout>
     </BrowserRouter>
   )
 }
