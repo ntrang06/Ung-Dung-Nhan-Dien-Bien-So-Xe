@@ -53,3 +53,19 @@ runs/
 .DS_Store
 Thumbs.db
 *.log
+# Coverage reports
+.coverage
+coverage.xml
+htmlcov/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Ruff
+.ruff_cache/
+
+# Temporary test files
+*.db-journal
+*.db-wal
+*.db-shm

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.database.db_manager import init_db, engine
+from app.database.db_manager import engine, init_db
 
 
 @asynccontextmanager

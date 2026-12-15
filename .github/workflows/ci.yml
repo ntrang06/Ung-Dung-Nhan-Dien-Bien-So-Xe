@@ -13,10 +13,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
     name: Frontend CI
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -24,10 +29,10 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: npm
@@ -36,8 +41,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check code quality
+      - name: ESLint
         run: npm run lint
+
+      - name: TypeScript check
+        run: npx tsc -b
 
       - name: Build frontend
         run: npm run build
@@ -45,6 +53,7 @@ jobs:
   backend:
     name: Backend CI
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -52,10 +61,10 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.10"
           cache: pip
@@ -65,10 +74,178 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install httpx
+          pip install ruff pytest-cov
 
       - name: Check Python syntax
         run: python -m compileall app
 
-      - name: Run backend tests
-        run: python -m pytest tests -v
+      - name: Ruff lint
+        run: ruff check app tests
+
+      - name: Run tests and coverage
+        run: |
+          python -m pytest tests -v \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+
+  security:
+    name: Security CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Audit backend dependencies
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt
+
+      - name: Scan for exposed secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  integration:
+    name: Integration and E2E CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [frontend, backend]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Install backend dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install playwright
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup python -m uvicorn app.main:app \
+            --host 127.0.0.1 --port 8000 \
+            > /tmp/backend.log 2>&1 &
+
+      - name: Start frontend
+        working-directory: frontend
+        run: |
+          nohup npm run preview -- \
+            --host 127.0.0.1 --port 5173 \
+            > /tmp/frontend.log 2>&1 &
+
+      - name: Check server availability
+        run: |
+          for url in \
+            http://127.0.0.1:8000/api/health \
+            http://127.0.0.1:5173
+          do
+            ready=0
+            for i in {1..30}
+            do
+              if curl --fail --silent "$url" > /dev/null
+              then
+                ready=1
+                break
+              fi
+              sleep 2
+            done
+            test "$ready" = "1" || exit 1
+          done
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run browser integration tests
+        run: python -m pytest tests/e2e -v
+
+      - name: Upload server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-logs
+          path: |
+            /tmp/backend.log
+            /tmp/frontend.log
+
+  ai:
+    name: AI Recognition CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Check AI source code
+        run: python -m compileall app/ai
+
+      - name: Install AI dependencies
+        if: ${{ hashFiles('backend/requirements-ai.txt') != '' }}
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-ai.txt
+
+      - name: Run AI recognition tests
+        if: ${{ hashFiles('backend/requirements-ai.txt') != '' }}
+        run: python -m pytest tests/ai -v
+
+      - name: Report pending AI implementation
+        if: ${{ hashFiles('backend/requirements-ai.txt') == '' }}
+        run: |
+          echo "::notice::AI functional tests are not enabled yet."
+          echo "### AI recognition tests pending" >> "$GITHUB_STEP_SUMMARY"
+          echo "Waiting for AI dependencies and functional tests." >> "$GITHUB_STEP_SUMMARY"
