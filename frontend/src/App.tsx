@@ -1,7 +1,6 @@
 
 import {
   BrowserRouter,
-  Link,
   Navigate,
   Route,
   Routes,
@@ -10,6 +9,7 @@ import MainLayout from './layouts/MainLayout'
 import Header from './components/Header'
 import History from './pages/History'
 import './App.css'
+import Dashboard from './pages/Dashboard'
 
 function PendingPage({ title }: { title: string }) {
   return (
@@ -32,17 +32,7 @@ export default function App() {
 
           <Route
             path="/dashboard"
-            element={
-              <Header
-                title="Tổng quan hệ thống"
-                description="Theo dõi hoạt động nhận diện biển số xe và tình trạng hệ thống."
-                action={
-                  <Link className="primary" to="/image">
-                    + Nhận diện mới
-                  </Link>
-                }
-              />
-            }
+            element={<Dashboard />}
           />
 
           <Route
