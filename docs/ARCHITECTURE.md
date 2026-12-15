@@ -121,11 +121,53 @@ from normal Git tracking.
 - Protect private vehicle information.
 - Maintain independent training and evaluation datasets.
 
-## 9. Implementation Status
+## 9. Recognition history
+
+FastAPI calls `init_db()` during startup. The registered SQLModel table
+`recognition_records` is created if missing in the SQLite file selected by
+`DATABASE_PATH` (default `storage/plates.db`). Startup does not insert
+sample data, recreate existing tables or migrate older schemas.
+
+| Column | SQLite type | Rules |
+|---|---|---|
+| id | INTEGER | Generated primary key. The UI adds the ND- prefix. |
+| plate_number | VARCHAR(20) | Indexed uppercase letters and digits, without separators. |
+| source | VARCHAR(6) | Indexed. One of image, video or camera. |
+| confidence | FLOAT | From 0 to 1 inclusive. |
+| recognized_at | DATETIME | Indexed UTC instant, defaults to the current time. |
+| image_path | VARCHAR(512) | Path to the vehicle image. The image stays outside SQLite. |
+
+All columns are required in storage. Multiple captures of one plate can
+occur at different times. The plate index is therefore non-unique.
+
+Use `RecognitionCreate` in `app.schemas.recognition` for incoming data.
+Supply ISO 8601 timestamps with a timezone when overriding the default.
+For example, `2026-05-18T14:32:08+07:00` represents `2026-05-18T07:32:08Z`.
+Validate before writing through a SQLModel session.
+
+```python
+from app.models.recognition import RecognitionRecord
+from app.schemas.recognition import RecognitionCreate, RecognitionRead
+
+data = RecognitionCreate.model_validate(payload)
+record = RecognitionRecord.model_validate(data)
+session.add(record)
+session.commit()
+session.refresh(record)
+result = RecognitionRead.model_validate(record)
+```
+
+The React page at `/history` uses in-memory examples from
+`frontend/src/data/history.ts` with the matching TypeScript definitions in
+`frontend/src/types/recognition.ts`. It formats dates in Asia/Ho_Chi_Minh,
+filters both endpoints of a date range inclusively and exports all matching
+rows. The history API endpoints in the contract are still planned.
+
+## 10. Implementation Status
 
 This document describes the planned system architecture.
 
-The project foundation, health endpoints, database connection
-and CI infrastructure have been implemented.
+The project foundation, health endpoints, recognition table and schemas,
+mock history page and CI infrastructure have been implemented.
 
 Business features are under development.
