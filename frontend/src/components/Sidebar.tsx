@@ -7,11 +7,11 @@ import api from '../services/api'
 
 const navigation = [
   { label: 'Tổng quan', icon: LayoutGrid, path: '/dashboard' },
-  { label: 'Nhận diện hình ảnh', icon: Image },
-  { label: 'Nhận diện video', icon: Video },
-  { label: 'Camera trực tiếp', icon: Camera },
+  { label: 'Nhận diện hình ảnh', icon: Image, path: '/image' },
+  { label: 'Nhận diện video', icon: Video, path: '/video' },
+  { label: 'Camera trực tiếp', icon: Camera, path: '/camera' },
   { label: 'Lịch sử nhận diện', icon: HistoryIcon, path: '/history' },
-  { label: 'Thống kê', icon: ChartColumn },
+  { label: 'Thống kê', icon: ChartColumn, path: '/statistics' },
 ]
 
 export default function Sidebar() {

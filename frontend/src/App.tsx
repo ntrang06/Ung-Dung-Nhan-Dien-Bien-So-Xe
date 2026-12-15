@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Link,
@@ -10,6 +11,15 @@ import Header from './components/Header'
 import History from './pages/History'
 import './App.css'
 
+function PendingPage({ title }: { title: string }) {
+  return (
+    <Header
+      title={title}
+      description="Chức năng đang được phát triển."
+    />
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -17,7 +27,37 @@ export default function App() {
         <Routes>
           <Route
             path="/"
-            element={<Navigate to="/history" replace />}
+            element={<Navigate to="/dashboard" replace />}
+          />
+
+          <Route
+            path="/dashboard"
+            element={
+              <Header
+                title="Tổng quan hệ thống"
+                description="Theo dõi hoạt động nhận diện biển số xe và tình trạng hệ thống."
+                action={
+                  <Link className="primary" to="/image">
+                    + Nhận diện mới
+                  </Link>
+                }
+              />
+            }
+          />
+
+          <Route
+            path="/image"
+            element={<PendingPage title="Nhận diện hình ảnh" />}
+          />
+
+          <Route
+            path="/video"
+            element={<PendingPage title="Nhận diện video" />}
+          />
+
+          <Route
+            path="/camera"
+            element={<PendingPage title="Camera trực tiếp" />}
           />
 
           <Route
@@ -26,19 +66,13 @@ export default function App() {
           />
 
           <Route
-            path="/dashboard"
-            element={
-              <>
-                <Header
-                  title="Tổng quan hệ thống"
-                  description="Chuyên đề Hệ thống giao thông thông minh"
-                />
+            path="/statistics"
+            element={<PendingPage title="Thống kê" />}
+          />
 
-                <Link className="primary" to="/history">
-                  Xem lịch sử
-                </Link>
-              </>
-            }
+          <Route
+            path="*"
+            element={<Navigate to="/dashboard" replace />}
           />
         </Routes>
       </MainLayout>
