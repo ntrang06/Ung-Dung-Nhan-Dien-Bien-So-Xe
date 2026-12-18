@@ -57,35 +57,67 @@ export default function ImageRecognition() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [result, setResult] = useState<RecognitionOutput | null>(SAMPLE_OUTPUT)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const [showBoxes, setShowBoxes] = useState(true)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [fileError, setFileError] = useState<string | null>(null)
+
+ const MAX_FILE_SIZE = 20 * 1024 * 1024 // 20 MB
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/bmp']
 
   const handleFileChange = (file: File | undefined) => {
     if (!file) return
-    const validTypes = ['image/jpeg', 'image/png', 'image/bmp']
-    if (!validTypes.includes(file.type)) {
-      setStatusMessage('Chỉ hỗ trợ định dạng JPG, PNG hoặc BMP.')
+
+    const isValidType =
+      ALLOWED_TYPES.includes(file.type) ||
+      /\.(jpe?g|png|bmp)$/i.test(file.name)
+
+    if (!isValidType) {
+      setFileError('Định dạng không hợp lệ. Chỉ hỗ trợ JPG, PNG hoặc BMP.')
       return
     }
-    if (file.size > 20 * 1024 * 1024) {
-      setStatusMessage('Dung lượng ảnh tối đa là 20 MB.')
+
+    if (file.size > MAX_FILE_SIZE) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1).replace('.', ',')
+      setFileError(`Ảnh nặng ${sizeMb} MB, vượt quá giới hạn tối đa 20 MB.`)
       return
     }
+
+    setFileError(null)
+    setStatusMessage(null)
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl)
+    }
+
     const url = URL.createObjectURL(file)
     setSelectedFile(file)
     setPreviewUrl(url)
-    setStatusMessage(null)
   }
 
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     handleFileChange(e.target.files?.[0])
   }
-
-  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
-    handleFileChange(e.dataTransfer.files?.[0])
+    setIsDragging(true)
   }
 
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    if (!isDragging) setIsDragging(true)
+  }
+
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDragging(false)
+    }
+  }
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setIsDragging(false)
+    handleFileChange(e.dataTransfer.files?.[0])
+  }
   const handleRecognize = () => {
     setIsProcessing(true)
     setStatusMessage(null)
@@ -110,6 +142,7 @@ export default function ImageRecognition() {
     setPreviewUrl(null)
     setResult(null)
     setStatusMessage(null)
+    setFileError(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -189,19 +222,32 @@ export default function ImageRecognition() {
             className="hidden"
           />
 
-          <div
-            onDragOver={(e) => e.preventDefault()}
+         <div
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
             onDrop={onDrop}
-            className="flex flex-col items-center justify-center rounded-xl border border-dashed border-blue-200 bg-blue-50/40 px-4 py-6 text-center"
+            className={`flex flex-col items-center justify-center rounded-xl px-4 py-6 text-center transition-all ${
+              isDragging
+                ? 'border-2 border-solid border-blue-600 bg-blue-100/70 ring-4 ring-blue-500/20'
+                : 'border border-dashed border-blue-200 bg-blue-50/40'
+            }`}
           >
-            <Upload size={20} className="mb-2 text-slate-400" />
+            <Upload
+              size={20}
+              className={`mb-2 transition-colors ${
+                isDragging ? 'text-blue-600' : 'text-slate-400'
+              }`}
+            />
             <p className="text-sm font-medium text-slate-700">
-              Kéo và thả hình ảnh vào đây
+              {isDragging
+                ? 'Thả ảnh vào đây để tải lên'
+                : 'Kéo và thả hình ảnh vào đây'}
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
               JPG, PNG hoặc BMP • Tối đa 20 MB
             </p>
-            <button
+        <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="mt-3 rounded-lg border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50"
@@ -209,6 +255,12 @@ export default function ImageRecognition() {
               Chọn hình ảnh →
             </button>
           </div>
+
+          {fileError && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+              {fileError}
+            </p>
+          )}
 
           {/* Original image preview */}
           <div className="space-y-2 pt-1">
