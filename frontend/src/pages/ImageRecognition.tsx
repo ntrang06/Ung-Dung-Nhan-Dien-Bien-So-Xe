@@ -92,6 +92,7 @@ export default function ImageRecognition() {
     const url = URL.createObjectURL(file)
     setSelectedFile(file)
     setPreviewUrl(url)
+    setResult(null)
   }
 
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -119,20 +120,22 @@ const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
     handleFileChange(e.dataTransfer.files?.[0])
   }
   const handleRecognize = () => {
+    if (!currentSourceUrl) {
+      setFileError('Vui lòng chọn hoặc kéo thả một ảnh trước khi nhận diện.')
+      return
+    }
+
+    setFileError(null)
     setIsProcessing(true)
     setStatusMessage(null)
 
     setTimeout(() => {
-      if (previewUrl && selectedFile) {
-        setResult({
-          imageName: selectedFile.name,
-          imageUrl: previewUrl,
-          totalTime: 0.42,
-          plates: SAMPLE_OUTPUT.plates,
-        })
-      } else {
-        setResult(SAMPLE_OUTPUT)
-      }
+      setResult({
+        imageName: currentFileName ?? SAMPLE_OUTPUT.imageName,
+        imageUrl: currentSourceUrl,
+        totalTime: 0.42,
+        plates: SAMPLE_OUTPUT.plates,
+      })
       setIsProcessing(false)
     }, 350)
   }
@@ -342,7 +345,9 @@ const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
                 </div>
               ) : (
                 <div className="flex h-72 items-center justify-center text-xs text-slate-400">
-                  Bấm “Nhận diện” để xem ảnh đã xử lý
+                  {currentSourceUrl
+                    ? 'Bấm “Nhận diện” để xem ảnh đã xử lý'
+                    : 'Chọn ảnh và bấm “Nhận diện” để xem kết quả'}
                 </div>
               )}
             </div>
