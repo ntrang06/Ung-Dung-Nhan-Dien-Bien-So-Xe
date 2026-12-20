@@ -5,11 +5,11 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parents[3]
 
-load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".env", override=True)
 
 
 class Settings:
-    # Application
+    
     APP_NAME = os.getenv(
         "APP_NAME",
         "Vehicle Plate Recognition API"
@@ -68,7 +68,7 @@ class Settings:
     OCR_LANGUAGE = os.getenv("OCR_LANGUAGE", "en")
 
     # AI device
-    AI_DEVICE = os.getenv("AI_DEVICE", "cpu")
+    AI_DEVICE = os.getenv("AI_DEVICE", "cpu") 
 
     # File upload limits
     MAX_IMAGE_SIZE_MB = int(
