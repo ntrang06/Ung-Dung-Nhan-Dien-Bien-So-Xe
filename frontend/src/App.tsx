@@ -1,4 +1,4 @@
-
+import CameraRecognition from './pages/CameraRecognition'
 import {
   BrowserRouter,
   Navigate,
@@ -11,6 +11,7 @@ import History from './pages/History'
 import './App.css'
 import Dashboard from './pages/Dashboard'
 import VideoRecognition from './pages/VideoRecognition'
+import ImageRecognition from './pages/ImageRecognition'
 
 function PendingPage({ title }: { title: string }) {
   return (
@@ -38,14 +39,14 @@ export default function App() {
 
           <Route
             path="/image"
-            element={<PendingPage title="Nhận diện hình ảnh" />}
+            element={<ImageRecognition />}
           />
 
           <Route path="/video" element={<VideoRecognition />} />
 
           <Route
             path="/camera"
-            element={<PendingPage title="Camera trực tiếp" />}
+            element={<CameraRecognition />}
           />
 
           <Route
