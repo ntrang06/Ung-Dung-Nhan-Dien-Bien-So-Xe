@@ -1,9 +1,9 @@
 """One-frame-per-second YOLO and OCR pipeline for uploaded videos."""
 
-from collections.abc import Callable
 import base64
-from pathlib import Path
 import re
+from collections.abc import Callable
+from pathlib import Path
 
 import cv2
 

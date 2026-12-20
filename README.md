@@ -1,7 +1,7 @@
 # HỆ THỐNG NHẬN DIỆN BIỂN SỐ XE
 
 ![CI](https://github.com/ntrang06/Ung-Dung-Nhan-Dien-Bien-So-Xe/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/Python-3.10-blue)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-26-green)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688)
@@ -52,7 +52,7 @@ và hỗ trợ theo dõi, thống kê dữ liệu.
 
 Cài đặt các công cụ sau trước khi chạy dự án:
 
-- Python 3.10.x
+- Python 3.11.x
 - Node.js 26.x
 - Git
 - Visual Studio Code

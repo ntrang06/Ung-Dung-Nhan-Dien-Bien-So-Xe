@@ -1,8 +1,8 @@
 """PaddleOCR adapter and preprocessing for cropped license plate images."""
 
-from functools import lru_cache
 import os
 import re
+from functools import lru_cache
 
 import cv2
 import numpy as np
