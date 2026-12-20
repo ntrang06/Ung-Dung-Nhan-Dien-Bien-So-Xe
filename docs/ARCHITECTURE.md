@@ -54,7 +54,7 @@ flowchart TD
 3. Detect license plate regions using YOLO.
 4. Crop detected license plate regions.
 5. Preprocess images using OpenCV.
-6. Recognize characters using PaddleOCR.
+6. Recognize plate text with PaddleOCR.
 7. Normalize and validate license plate numbers.
 8. Check for duplicate recognition records.
 9. Store valid recognition results.

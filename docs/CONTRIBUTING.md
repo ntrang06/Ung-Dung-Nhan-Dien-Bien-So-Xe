@@ -2,7 +2,7 @@
 
 ## 1. Development Environment
 
-- Python 3.10
+- Python 3.11
 - Node.js 26
 - Git
 - Visual Studio Code

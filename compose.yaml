@@ -1,0 +1,39 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      DATABASE_PATH: storage/plates.db
+      CAPTURED_IMAGES_PATH: storage/captured_images
+      YOLO_MODEL_PATH: weights/plate_model.pt
+      OCR_LANGUAGE: en
+      AI_DEVICE: cpu
+      MAX_VIDEO_SIZE_MB: 100
+    volumes:
+      - ./storage:/workspace/storage
+      - ./weights:/workspace/weights:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy

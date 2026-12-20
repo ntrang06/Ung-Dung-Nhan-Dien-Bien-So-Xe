@@ -1,12 +1,75 @@
+"""YOLO plate detector adapter."""
+
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Union
 
 import cv2
 import numpy as np
-from ultralytics import YOLO
 
 from app.core.config import settings
+
+
+class DetectorUnavailableError(RuntimeError):
+    """Raised when YOLO code or the trained plate weights are unavailable."""
+
+
+@lru_cache(maxsize=1)
+def _get_model():
+    return _load_model(settings.YOLO_MODEL_PATH)
+
+
+def _load_model(model_path: Path):
+    if not model_path.is_file():
+        raise DetectorUnavailableError(
+            f"Plate detector weights are missing: {model_path.name}"
+        )
+    try:
+        from ultralytics import YOLO
+    except ImportError as exc:
+        raise DetectorUnavailableError(
+            "Ultralytics is not installed. Install backend requirements first."
+        ) from exc
+    try:
+        return YOLO(str(model_path))
+    except Exception as exc:
+        raise DetectorUnavailableError("Plate detector could not be initialized.") from exc
+
+
+def detect_plates(image: np.ndarray) -> list[dict[str, object]]:
+    """Return plate crops and [x1, y1, x2, y2] boxes for one BGR frame."""
+    if not isinstance(image, np.ndarray) or image.size == 0:
+        return []
+    result = _get_model().predict(
+        source=image,
+        conf=settings.YOLO_CONFIDENCE,
+        iou=settings.YOLO_IOU,
+        device=settings.AI_DEVICE,
+        verbose=False,
+    )[0]
+    detections = []
+    if result.boxes is None:
+        return detections
+    height, width = image.shape[:2]
+    for box in result.boxes:
+        x1, y1, x2, y2 = (int(value) for value in box.xyxy[0].tolist())
+        x1, x2 = max(0, x1), min(width, x2)
+        y1, y2 = max(0, y1), min(height, y2)
+        # Keep context around the detector box to avoid clipping edge characters.
+        pad_x = max(2, round((x2 - x1) * 0.06))
+        pad_y = max(2, round((y2 - y1) * 0.08))
+        crop = image[
+            max(0, y1 - pad_y):min(height, y2 + pad_y),
+            max(0, x1 - pad_x):min(width, x2 + pad_x),
+        ]
+        if crop.size:
+            detections.append({
+                "crop": crop,
+                "bounding_box": [x1, y1, x2, y2],
+                "confidence": float(box.conf[0]),
+            })
+    return detections
 
 
 @dataclass
@@ -32,7 +95,11 @@ class PlateDetector:
         self.conf = settings.YOLO_CONFIDENCE if conf is None else conf
         self.iou = settings.YOLO_IOU if iou is None else iou
         self.device = settings.AI_DEVICE if device is None else device
-        self.model = YOLO(str(self.model_path))
+        self.model = (
+            _get_model()
+            if self.model_path == settings.YOLO_MODEL_PATH
+            else _load_model(self.model_path)
+        )
 
     def detect(self, image: Union[np.ndarray, str, Path]) -> list[DetectedPlate]:
         if isinstance(image, (str, Path)):
@@ -67,7 +134,12 @@ class PlateDetector:
             if x2 <= x1 or y2 <= y1:
                 continue
 
-            crop = frame[y1:y2, x1:x2].copy()
+            pad_x = max(2, round((x2 - x1) * 0.06))
+            pad_y = max(2, round((y2 - y1) * 0.08))
+            crop = frame[
+                max(0, y1 - pad_y):min(height, y2 + pad_y),
+                max(0, x1 - pad_x):min(width, x2 + pad_x),
+            ].copy()
             detections.append(
                 DetectedPlate(
                     bbox=(x1, y1, x2, y2),

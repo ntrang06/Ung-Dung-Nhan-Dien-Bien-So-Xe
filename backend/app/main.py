@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from app.api.recognition import router as recognition_router
 from app.core.config import settings
 from app.database.db_manager import engine, init_db
 
@@ -38,6 +39,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+app.include_router(recognition_router)
 
 
 @app.get("/")
