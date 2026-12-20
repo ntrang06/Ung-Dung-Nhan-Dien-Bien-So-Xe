@@ -1,6 +1,11 @@
 fastapi
 uvicorn[standard]
 python-multipart
+numpy
+opencv-python
+paddlepaddle>=3,<4
+paddleocr>=3,<4
+ultralytics>=8,<9
 sqlmodel>=0.0.49
 python-dotenv
 pytest

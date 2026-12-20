@@ -10,6 +10,7 @@ import Header from './components/Header'
 import History from './pages/History'
 import './App.css'
 import Dashboard from './pages/Dashboard'
+import VideoRecognition from './pages/VideoRecognition'
 
 function PendingPage({ title }: { title: string }) {
   return (
@@ -40,10 +41,7 @@ export default function App() {
             element={<PendingPage title="Nhận diện hình ảnh" />}
           />
 
-          <Route
-            path="/video"
-            element={<PendingPage title="Nhận diện video" />}
-          />
+          <Route path="/video" element={<VideoRecognition />} />
 
           <Route
             path="/camera"

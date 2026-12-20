@@ -114,6 +114,25 @@ npm.cmd run dev
 | API Health | http://127.0.0.1:8000/api/health |
 | Database Health | http://127.0.0.1:8000/api/health/database |
 
+### Chạy demo bằng Docker
+
+Cài và mở Docker Desktop, sau đó chạy ở thư mục gốc:
+
+```powershell
+docker compose up --build -d
+```
+
+Mở `http://localhost:5173/video` để thử giao diện video và
+`http://localhost:8000/docs` để gọi API OCR với ảnh biển số đã cắt.
+Compose dùng CPU và lưu dữ liệu/model cache trong `storage/`.
+Nhận diện video cần weights YOLO tại `weights/plate_model.pt`. Nếu chưa có
+weights của nhóm, có thể chạy `powershell -ExecutionPolicy Bypass -File
+.\scripts\download-demo-weights.ps1` để tải checkpoint demo và xác minh
+SHA-256. Checkpoint demo từ [Hugging Face](https://huggingface.co/joker5914/yolov8n-license-plate)
+dùng license AGPL-3.0 và không được commit; thay bằng model đã huấn luyện cho
+biển số Việt Nam khi nhóm có weights riêng.
+Tắt demo bằng `docker compose down`.
+
 ### Lịch sử nhận diện
 
 Mở [trang lịch sử](http://localhost:5173/history) để xem 87 bản ghi mẫu

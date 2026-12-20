@@ -13,6 +13,7 @@ Swagger: http://127.0.0.1:8000/docs
 | GET | /api/health | Check backend status |
 | GET | /api/health/database | Check database connection |
 | POST | /api/recognition/image | Recognize license plates from images |
+| POST | /api/recognition/ocr | Read text from an already-cropped plate image |
 | POST | /api/recognition/video | Upload and process video |
 | POST | /api/recognition/frame | Recognize camera frames |
 | GET | /api/recognition/jobs/{id} | Check video processing status |
@@ -49,20 +50,50 @@ Response example:
 }
 ```
 
-## 4. Recognition Sources
+## 4. OCR on a Cropped Plate
+
+Endpoint: `POST /api/recognition/ocr`
+
+Content-Type: `multipart/form-data`; file field: `file` (image, up to the
+configured image upload limit).
+
+Response:
+
+```json
+{
+  "success": true,
+  "text": "51K12345",
+  "confidence": 0.96
+}
+```
+
+Confidence ranges from 0 to 1. An image with no recognized text returns an
+empty `text` and `confidence: 0`. The video pipeline uses these same fields.
+
+## 5. Video Recognition Jobs
+
+`POST /api/recognition/video` accepts `multipart/form-data` with the `file`
+field and returns HTTP 202 with `job_id`, `status`, `progress` and `results`.
+Poll `GET /api/recognition/jobs/{job_id}` for progress. A completed job returns
+plate number, detector confidence, OCR confidence, bounding box and video time
+for each unique plate observation. Each result also includes `plate_image`, a
+JPEG data URI containing the cropped plate image, for display in the results
+list. Unsupported files return 415 and oversized uploads return 413.
+
+## 6. Recognition Sources
 
 - image
 - video
 - camera
 
-## 5. Video Processing Status
+## 7. Video Processing Status
 
 - pending
 - processing
 - completed
 - failed
 
-## 6. HTTP Status Codes
+## 8. HTTP Status Codes
 
 | Status | Description |
 |---|---|
@@ -77,7 +108,7 @@ Response example:
 | 500 | Internal server error |
 | 503 | Recognition model unavailable |
 
-## 7. Data Conventions
+## 9. Data Conventions
 
 - JSON is the default response format.
 - File uploads use multipart/form-data.
@@ -91,12 +122,12 @@ Response example:
 - Duplicate recognition records must be controlled.
 - AI models must not be required for health endpoints.
 
-## 8. Implementation Status
+## 10. Implementation Status
 
-The health and database health endpoints are implemented.
+Health, database health, cropped-plate OCR and video-job endpoints are
+implemented. Video recognition requires the trained YOLO model at
+`weights/plate_model.pt` (or the configured `YOLO_MODEL_PATH`).
 
-Other endpoints are proposed contracts for upcoming
-features and must be agreed upon by the team before
-implementation.
+Image, camera, history and statistics endpoints remain proposed contracts.
 
 Example responses contain illustrative data only.
