@@ -1,4 +1,4 @@
-
+import CameraRecognition from './pages/CameraRecognition'
 import {
   BrowserRouter,
   Navigate,
@@ -48,7 +48,7 @@ export default function App() {
 
           <Route
             path="/camera"
-            element={<PendingPage title="Camera trực tiếp" />}
+            element={<CameraRecognition />}
           />
 
           <Route
