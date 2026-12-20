@@ -10,6 +10,7 @@ import Header from './components/Header'
 import History from './pages/History'
 import './App.css'
 import Dashboard from './pages/Dashboard'
+import ImageRecognition from './pages/ImageRecognition'
 
 function PendingPage({ title }: { title: string }) {
   return (
@@ -37,7 +38,7 @@ export default function App() {
 
           <Route
             path="/image"
-            element={<PendingPage title="Nhận diện hình ảnh" />}
+            element={<ImageRecognition />}
           />
 
           <Route
